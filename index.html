@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CapyCat Clicker 2.0</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #ffeef5;
+    text-align: center;
+}
+
+h1 {
+    color: #ff4f93;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+}
+
+.shopTab {
+    margin-top: 10px;
+    padding: 10px;
+    border: 2px solid #ff9ec4;
+    border-radius: 10px;
+}
+
+.flash {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    animation: flashAnim 0.4s ease;
+}
+
+@keyframes flashAnim {
+    0% { opacity: 0.8; }
+    100% { opacity: 0; }
+}
+
+button {
+    padding: 12px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #ff9ec4;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #ff74ad;
+}
+
+#cat {
+    width: 180px;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+#cat:active {
+    transform: scale(0.9);
+}
+
+.stats {
+    font-size: 20px;
+}
+
+.clicked {
+    transform: scale(0.9);
+    transition: transform 0.1s;
+}
+
+.floating {
+    position: absolute;
+    font-size: 20px;
+    color: #ff4f93;
+    animation: floatUp 0.8s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-60px);
+    }
+}
+
+.fade {
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 0.3s ease;
+}
+
+.show {
+    opacity: 1;
+    transform: scale(1);
+    transition: all 0.3s ease;
+} 
+
+.particle {
+    position: absolute;
+    font-size: 20px;
+    animation: particleMove 0.8s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes particleMove {
+    0% {
+        opacity: 1;
+        transform: translate(0,0);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--x), var(--y));
+    }
+}
+
+.legendary {
+    animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+    from {
+        filter: drop-shadow(0 0 5px gold);
+    }
+    to {
+        filter: drop-shadow(0 0 20px gold);
+    }
+}
+
+@keyframes popAnim {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+.gameLayout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+/* ЛІВА */
+.leftSide {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ПРАВА */
+.rightSide {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 20px;
+}
+
+/* КНОПКИ ЗВЕРХУ */
+.menuButtons {
+    margin-bottom: 20px;
+}
+
+/* ФОН ЯК У ГРИ */
+body {
+    background: linear-gradient(135deg, #ffeef5, #ffd6e7);
+}
+
+/* ПРАВА ПАНЕЛЬ ЯК UI */
+.rightSide {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(10px);
+    border-left: 3px solid #ff9ec4;
+
+    padding: 20px;
+}
+
+/* КНОПКИ МЕНЮ */
+.menuButtons button {
+    margin: 5px;
+    padding: 10px 15px;
+    border-radius: 8px;
+}
+
+/* АКТИВНА ВКЛАДКА */
+.activeTab {
+    background: #ff4f93 !important;
+    color: white;
+}
+
+/* КАРТКИ МАГАЗИНУ */
+.shopTab {
+    width: 80%;
+    background: white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* КРАСИВІ КНОПКИ */
+button {
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+/* КОТИК БІЛЬШИЙ */
+#cat {
+    width: 40vw;
+    width: 250px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- МЕНЮ -->
+<div id="menu" class="screen active">
+    <h1>🐱 CapyCat Clicker </h1>
+    <button onclick="startGame()">▶ Грати</button>
+</div>
+
+<!-- ГРА -->
+<div id="game" class="screen">
+
+<div class="gameLayout">
+
+    <!-- ЛІВА ЧАСТИНА -->
+    <div class="leftSide">
+        <h1>CapyCat Clicker</h1>
+
+<div class="stats" style="
+    background: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+">
+    🐾 Лапки: <span id="score">0</span>
+</div>
+
+        <img id="cat" src="capycat.png" class="show">
+    </div>
+
+    <!-- ПРАВА ЧАСТИНА -->
+    <div class="rightSide">
+
+<!-- КНОПКИ МЕНЮ -->
+        <div class="menuButtons">
+            <button onclick="openTab('upgrades')">⚒ Upgrades</button>
+            <button onclick="openTab('boosts')">💎 Boosts</button>
+            <button onclick="openTab('rebirth')">🔁 Rebirth</button>
+            <button onclick="openTab('quests')">⭐ Quests</button>
+            <button onclick="openTab('roulette')">🎰 Roulette</button>
+            <button onclick="openTab('skins')">🎨 Skins</button>
+        </div>
+
+        <!-- ВКЛАДКИ -->
+        <div id="upgradesTab" class="shopTab">
+    <button id="clickBtn" onclick="buyClick()">🖱 +1 клік — 💰 10</button>
+    <button id="autoBtn" onclick="buyAuto()">🤖 Авто-лапки — 💰 50</button>
+</div>
+     
+<div id="boostsTab" class="shopTab" style="display:none">
+    <button id="boostBtn" onclick="buyBoost()">💥 Boost — 💰 300</button>
+        </div>
+         
+        <div id="rebirthTab" class="shopTab" style="display:none">
+    
+    <p id="rebirthInfo"></p>
+
+    <button id="rebirthBtn" onclick="doRebirth()">
+        🔁 Rebirth
+    </button>
+
+</div>
+
+<div id="questsTab" class="shopTab" style="display:none">
+    <div id="questsList"></div>
+</div>
+
+<div id="rouletteTab" class="shopTab" style="display:none">
+
+    <p>💰 Ціна: <span id="rouletteCost">1000</span></p>
+
+    <div id="rouletteResult" style="
+        font-size: 22px;
+        margin: 20px;
+        height: 30px;
+    ">🎰 Крути рулетку</div>
+
+    <button onclick="spinRoulette()">🎰 Крутити</button>
+
+    <p>💎 Рубіни: <span id="rubies">0</span></p>
+
+</div>
+
+<div id="skinsTab" class="shopTab" style="display:none">
+
+    <h3>🎨 Скіни</h3>
+
+    <button onclick="buySkin('dragon')">🐉 Dragon — 💎 10</button>
+    <button onclick="buySkin('unicorn')">🦄 Unicorn — 💎 15</button>
+    <button onclick="buySkin('penguin')">🐧 Penguin — 💎 20</button>
+
+    <hr>
+
+    <button onclick="selectSkin('default')">❌ Без скіна</button>
+    <button onclick="selectSkin('dragon')">🐉 Dragon</button>
+    <button onclick="selectSkin('unicorn')">🦄 Unicorn</button>
+    <button onclick="selectSkin('penguin')">🐧 Penguin</button>
+
+</div>
+
+        <button onclick="saveGame()">💾 Save</button>
+        <button onclick="backMenu()">⬅ Назад</button>
+
+    </div>
+
+</div>
+
+<audio id="upgradeSound" src="upgrade.mp3"></audio>
+<audio id="bgMusic" src="music.mp3" loop></audio>
+
+<script>
+
+let score = 0;
+let clickPower = 1;
+let auto = 0;
+
+let rebirth = 0;
+let rebirthMultiplier = 1;
+
+let clickCost = 10;
+let autoCost = 50;
+
+let boostCost = 300;
+
+let currentSkin = "default"; // default, dragon, unicorn, penguin
+
+let ownedSkins = {
+    dragon: false,
+    unicorn: false,
+    penguin: false
+};
+
+function buySkin(name) {
+
+    let price = 0;
+
+    if (name === "dragon") price = 10;
+    if (name === "unicorn") price = 15;
+    if (name === "penguin") price = 20;
+
+    if (ownedSkins[name]) {
+        showPopup("✔ Уже куплено");
+        return;
+    }
+
+    if (rubies < price) {
+        showPopup("❌ Не вистачає рубінів");
+        return;
+    }
+
+    rubies -= price;
+    ownedSkins[name] = true;
+
+    showPopup("🎨 Куплено " + name);
+}
+
+function selectSkin(name) {
+
+    if (name !== "default" && !ownedSkins[name]) {
+        showPopup("❌ Спочатку купи!");
+        return;
+    }
+
+    currentSkin = name;
+    updateCat();
+}
+
+function createQuest(id) {
+    let multiplier = 1 + rebirth * 0.6;
+
+    let type = Math.random() < 0.5 ? "click" : "score";
+
+    if (type === "click") {
+        return {
+            id: id,
+            text: "Зроби " + Math.floor(50 * multiplier) + " кліків",
+            goal: Math.floor(50 * multiplier),
+            reward: Math.floor(100 * multiplier),
+            progress: 0,
+            done: false,
+            type: "click"
+        };
+    } else {
+        return {
+            id: id,
+            text: "Зароби " + Math.floor(500 * multiplier) + " лапок",
+            goal: Math.floor(500 * multiplier),
+            reward: Math.floor(300 * multiplier),
+            progress: 0,
+            done: false,
+            type: "score"
+        };
+    }
+}
+
+function updateRouletteCost() {
+
+    if (rebirth === 0) rouletteCost = 1000;
+    else if (rebirth === 1) rouletteCost = 3000;
+    else if (rebirth === 2) rouletteCost = 7000;
+    else rouletteCost = 10000;
+
+    document.getElementById("rouletteCost").innerText = rouletteCost;
+}
+
+function getRouletteRewards() {
+
+    if (rebirth === 0) {
+        return [
+            { type: "score", amount: 300, chance: 20 },
+            { type: "score", amount: 500, chance: 30 },
+            { type: "score", amount: 1000, chance: 25 },
+            { type: "score", amount: 2000, chance: 5 },
+
+            { type: "ruby", amount: 1, chance: 15 },
+            { type: "ruby", amount: 5, chance: 4 },
+            { type: "ruby", amount: 10, chance: 1 }
+        ];
+    }
+
+if (rebirth === 1) {
+        return [
+            { type: "score", amount: 900, chance: 20 },
+            { type: "score", amount: 1500, chance: 30 },
+            { type: "score", amount: 3000, chance: 25 },
+            { type: "score", amount: 5000, chance: 5 },
+
+            { type: "ruby", amount: 1, chance: 15 },
+            { type: "ruby", amount: 5, chance: 4 },
+            { type: "ruby", amount: 10, chance: 1 }
+        ];
+    }
+
+if (rebirth === 2) {
+        return [
+            { type: "score", amount: 2100, chance: 20 },
+            { type: "score", amount: 3500, chance: 30 },
+            { type: "score", amount: 7000, chance: 25 },
+            { type: "score", amount: 10000, chance: 5 },
+
+            { type: "ruby", amount: 1, chance: 15 },
+            { type: "ruby", amount: 5, chance: 4 },
+            { type: "ruby", amount: 10, chance: 1 }
+        ];
+    }
+
+return [
+        { type: "score", amount: 3000, chance: 20 },
+        { type: "score", amount: 5000, chance: 30 },
+        { type: "score", amount: 10000, chance: 25 },
+        { type: "score", amount: 15000, chance: 5 },
+
+        { type: "ruby", amount: 1, chance: 15 },
+        { type: "ruby", amount: 5, chance: 4 },
+        { type: "ruby", amount: 10, chance: 1 }
+    ];
+}
+
+function rollReward() {
+
+    let rewards = getRouletteRewards();
+    let rand = Math.random() * 100;
+
+    let sum = 0;
+
+    for (let r of rewards) {
+        sum += r.chance;
+        if (rand <= sum) return r;
+    }
+
+    return rewards[0];
+}
+
+let quests = [];
+
+let rubies = 0;
+let rouletteCost = 1000;
+let isSpinning = false;
+
+setInterval(() => {
+    score += auto;
+    update();
+}, 1000);
+
+const scoreEl = document.getElementById("score");
+const cat = document.getElementById("cat");
+const catImg = document.getElementById("cat");
+const clickBtn = document.getElementById("clickBtn");
+const autoBtn = document.getElementById("autoBtn");
+const upgradeSound = document.getElementById("upgradeSound");
+
+// LOAD
+window.onload = function() {
+    let data = JSON.parse(localStorage.getItem("capycat"));
+    if (data) {
+        score = data.score;
+        clickPower = data.clickPower;
+        auto = data.auto;
+        clickCost = data.clickCost;
+        autoCost = data.autoCost;
+    }
+
+    boostCost = 300 * (rebirth + 1);
+    updateBoostButton();
+    renderQuests();
+
+    update();
+    updateButtons();
+
+quests = [];
+
+for (let i = 1; i <= rebirth + 1; i++) {
+    quests.push(createQuest(i));
+}
+
+renderQuests();
+
+for (let i = 1; i <= rebirth + 1; i++) {
+    quests.push(createQuest(i));
+}
+renderQuests();
+
+};
+ 
+function updateBoostButton() {
+    const btn = document.getElementById("boostBtn");
+    if (btn) {
+        btn.innerText = "💥 Boost — 💰 " + boostCost;
+    }
+}
+
+function openTab(tab) {
+    document.getElementById("upgradesTab").style.display = "none";
+    document.getElementById("boostsTab").style.display = "none";
+    document.getElementById("rebirthTab").style.display = "none";
+    document.getElementById("questsTab").style.display = "none";
+    document.getElementById("rouletteTab").style.display = "none";
+    document.getElementById("skinsTab").style.display = "none";
+
+    document.getElementById(tab + "Tab").style.display = "block";
+
+    const buttons = document.querySelectorAll(".menuButtons button");
+    buttons.forEach(btn => btn.classList.remove("activeTab"));
+
+    if (tab === "upgrades") buttons[0].classList.add("activeTab");
+    if (tab === "boosts") buttons[1].classList.add("activeTab");
+    if (tab === "rebirth") buttons[2].classList.add("activeTab");
+    if (tab === "quests") buttons[3].classList.add("activeTab");
+    if (tab === "roulette") buttons[4].classList.add("activeTab");
+    if (tab === "skins") buttons[5].classList.add("activeTab");
+}
+
+function showPopup(text) {
+    const pop = document.createElement("div");
+    pop.innerText = text;
+
+    pop.style.position = "fixed";
+    pop.style.top = "50%";
+    pop.style.left = "50%";
+    pop.style.transform = "translate(-50%, -50%)";
+    pop.style.fontSize = "30px";
+    pop.style.color = "#ff4f93";
+    pop.style.fontWeight = "bold";
+    pop.style.zIndex = "9999";
+    pop.style.animation = "popAnim 0.8s ease";
+
+    document.body.appendChild(pop);
+
+    setTimeout(() => pop.remove(), 800);
+}
+
+function buyBoost() {
+    if (score >= boostCost) {
+        score -= boostCost;
+
+        let roll = Math.random() * 100;
+        let random = 2;
+
+        if (roll < 70) random = 2;
+        else if (roll < 90) random = 3;
+        else if (roll < 99) random = 5;
+        else random = 10;
+
+        clickPower = Math.round(clickPower * random);
+
+        showPopup("💎 x" + random + " BOOST!");
+
+        boostCost = Math.floor(boostCost * 2.2);
+
+        // 🔥 ОНОВЛЮЄ ОБИДВІ КНОПКИ (якщо є)
+        const btn1 = document.getElementById("boostBtn2");
+        if (btn1) btn1.innerText = "💥 Boost — 💰 " + boostCost;
+
+        const btn2 = document.getElementById("boostBtn");
+        if (btn2) btn2.innerText = "💥 Boost — 💰 " + boostCost;
+
+        boostCost = Math.floor(boostCost * 2.2);
+updateBoostButton();
+    }
+}
+ 
+function doRebirth() {
+
+    let need = 0;
+
+    if (rebirth === 0) need = 10000;
+    else if (rebirth === 1) need = 45000;
+    else if (rebirth === 2) need = 90000;
+    else {
+        showPopup("MAX Rebirth!");
+        return;
+    }
+
+    if (score >= need) {
+        rebirth++;
+boostCost = 300 * (rebirth + 1);
+updateBoostButton();
+
+        // 👉 бонус після ребірта
+        rebirthMultiplier = 1 + rebirth * 0.5;
+
+// скидання
+        score = 0;
+        clickPower = 1;
+        auto = 0;
+        clickCost = 10;
+        autoCost = 50;
+
+       quests = [];
+
+for (let i = 1; i <= rebirth + 1; i++) {
+    quests.push(createQuest(i));
+}
+
+        showPopup("🔁 Rebirth! x" + rebirthMultiplier);
+
+        update();
+    } else {
+        showPopup("❌ Недостатньо лапок!");
+    }
+}
+
+function flashEffect() {
+    const flash = document.createElement("div");
+    flash.className = "flash";
+    document.body.appendChild(flash);
+
+    setTimeout(() => {
+        flash.remove();
+    }, 400);
+}
+
+function particlesEffect() {
+    const rect = cat.getBoundingClientRect();
+
+    for (let i = 0; i < 10; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.innerText = "🐾";
+
+        p.style.left = rect.left + rect.width / 2 + "px";
+        p.style.top = rect.top + rect.height / 2 + "px";
+
+        const x = (Math.random() - 0.5) * 200 + "px";
+        const y = (Math.random() - 0.5) * 200 + "px";
+
+ p.style.setProperty("--x", x);
+        p.style.setProperty("--y", y);
+
+        document.body.appendChild(p);
+
+        setTimeout(() => p.remove(), 800);
+    }
+}
+
+// CLICK
+cat.onclick = function (e) {
+    score += clickPower * rebirthMultiplier;
+quests.forEach(q => {
+    if (q.type === "click" && !q.done) {
+        q.progress++;
+    }
+});
+    update();
+
+    // ефект натискання
+    cat.classList.add("clicked");
+    setTimeout(() => {
+        cat.classList.remove("clicked");
+    }, 100);
+
+const rect = cat.getBoundingClientRect();
+
+const plus = document.createElement("div");
+plus.className = "floating";
+plus.innerText = "+" + clickPower + " 🐾";
+
+plus.style.left = rect.left + rect.width / 2 + "px";
+plus.style.top = rect.top + rect.height / 2 + "px";
+
+document.body.appendChild(plus);
+
+setTimeout(() => {
+    plus.remove();
+}, 800);
+};
+
+// UPGRADES
+function buyClick() {
+    if (score >= clickCost) {
+        score -= clickCost;
+        clickPower++;
+        clickCost = Math.floor(clickCost * 1.5);
+        updateButtons();
+        update();
+    }
+}
+
+function buyAuto() {
+    if (score >= autoCost) {
+        score -= autoCost;
+        auto++;
+        autoCost = Math.floor(autoCost * 1.6);
+        updateButtons();
+        update();
+    }
+}
+
+// SAVE
+function saveGame() {
+    localStorage.setItem("capycat", JSON.stringify({
+        score, clickPower, auto, clickCost, autoCost
+    }));
+    alert("Збережено!");
+}
+
+// MENU SWITCH
+function startGame() {
+    document.getElementById("menu").classList.remove("active");
+    document.getElementById("game").classList.add("active");
+
+    const music = document.getElementById("bgMusic");
+    music.volume = 0.3;
+    music.play();
+
+openTab('upgrades'); // 👈 ось це
+}
+
+function backMenu() {
+    document.getElementById("game").classList.remove("active");
+    document.getElementById("menu").classList.add("active");
+}
+
+// UPDATE
+function update() {
+    scoreEl.innerText = score;
+    updateCat();
+    updateButtons();
+    updateRebirthUI();
+
+document.getElementById("rubies").innerText = rubies;
+updateRouletteCost();
+
+    updateQuests(); // ⭐ ДОДАТИ ОЦЕ
+
+quests.forEach(q => {
+    if (q.type === "score" && !q.done) {
+        q.progress = score;
+    }
+});
+
+}
+
+function updateRebirthUI() {
+
+    let need = 0
+
+    if (rebirth === 0) need = 10000;
+    else if (rebirth === 1) need = 45000;
+    else if (rebirth === 2) need = 90000;
+    else need = "MAX";
+
+     document.getElementById("rebirthInfo").innerText =
+        "Rebirth: " + rebirth +
+        " | Потрібно: " + need +
+        " | Бонус: x" + rebirthMultiplier;
+}
+
+function updateQuests() {
+
+    quests.forEach(q => {
+
+        // 📊 оновлення прогресу
+        if (q.type === "score") {
+            q.progress = score;
+        }
+
+        if (q.type === "click") {
+            // click вже оновлюється в click event
+        }
+
+        // 🎯 перевірка виконання
+        if (!q.done && q.progress >= q.goal) {
+            q.done = true;
+
+            score += q.reward;
+
+            showPopup("⭐ Quest done! +" + q.reward);
+        }
+
+    });
+
+    renderQuests();
+}
+
+function renderQuests() {
+
+    const list = document.getElementById("questsList");
+    list.innerHTML = "";
+
+    quests.forEach(q => {
+
+        const div = document.createElement("div");
+
+        div.style.margin = "10px";
+        div.style.padding = "10px";
+        div.style.border = "1px solid #ff9ec4";
+        div.style.borderRadius = "10px";
+
+        div.innerHTML = `
+            <b>${q.text}</b><br>
+            ${q.done
+                ? "✔ Done"
+                : q.progress + " / " + q.goal
+            }
+        `;
+
+list.appendChild(div);
+    });
+}
+
+function createQuest(id) {
+
+    let multiplier = 1 + rebirth * 0.6;
+
+    let type = Math.random() < 0.5 ? "click" : "score";
+
+    if (type === "click") {
+        let goal = Math.floor(50 * multiplier);
+        let reward = Math.floor(100 * multiplier);
+
+        return {
+            id,
+            text: "Зроби " + goal + " кліків",
+            goal: goal,
+            reward: reward,
+            progress: 0,
+            done: false,
+            type: "click"
+        };
+ } else {
+        let goal = Math.floor(500 * multiplier);
+        let reward = Math.floor(300 * multiplier);
+
+        return {
+            id,
+            text: "Зароби " + goal + " лапок",
+            goal: goal,
+            reward: reward,
+            progress: 0,
+            done: false,
+            type: "score"
+        };
+    }
+}
+
+function updateButtons() {
+     clickBtn.innerText = "🖱 +1 клік — 💰 " + clickCost;
+    autoBtn.innerText = "🤖 Авто-лапки — 💰 " + autoCost;
+
+    // 💡 візуальний ефект якщо не вистачає грошей
+    clickBtn.style.opacity = score >= clickCost ? "1" : "0.5";
+    autoBtn.style.opacity = score >= autoCost ? "1" : "0.5";
+}
+
+function updateCat() {
+
+    let newSrc = "";
+
+    // 👉 якщо без скіна
+    if (currentSkin === "default") {
+
+        if (rebirth === 0) newSrc = "capycat.png";
+        else if (rebirth === 1) newSrc = "cat2.png";
+        else if (rebirth === 2) newSrc = "cat3.png";
+        else newSrc = "cat4.png";
+
+    } else {
+        // 👉 якщо є скін
+        newSrc = "skin_" + currentSkin + "_" + rebirth + ".png";
+    }
+
+    if (catImg.src.includes(newSrc)) return;
+
+    catImg.classList.remove("show");
+    catImg.classList.add("fade");
+ 
+     setTimeout(() => {
+        catImg.src = newSrc;
+
+        catImg.classList.remove("fade");
+        catImg.classList.add("show");
+
+        flashEffect();
+        particlesEffect();
+
+        upgradeSound.currentTime = 0;
+        upgradeSound.play();
+
+        if (rebirth >= 3) {
+            catImg.classList.add("legendary");
+        } else {
+            catImg.classList.remove("legendary");
+        }
+
+    }, 200);
+}
+
+function spinRoulette() {
+
+    if (isSpinning) return;
+
+    if (score < rouletteCost) {
+        showPopup("❌ Недостатньо лапок!");
+        return;
+    }
+
+    score -= rouletteCost;
+    isSpinning = true;
+
+    const resultEl = document.getElementById("rouletteResult");
+
+    let spins = 20;
+    let interval = setInterval(() => {
+
+        let fake = getRouletteRewards()[Math.floor(Math.random() * 7)];
+
+        resultEl.innerText =
+            fake.type === "score"
+                ? fake.amount + " 🐾"
+                : fake.amount + " 💎";
+
+ spins--;
+
+        if (spins <= 0) {
+            clearInterval(interval);
+
+            let reward = rollReward();
+
+            if (reward.type === "score") {
+                score += reward.amount;
+                resultEl.innerText = "🎉 +" + reward.amount + " 🐾";
+            } else {
+                rubies += reward.amount;
+                resultEl.innerText = "💎 +" + reward.amount;
+            }
+
+            showPopup("🎰 Випало!");
+
+            isSpinning = false;
+            update();
+        }
+
+    }, 100);
+}
+
+update();
+updateButtons();
+
+</script>
+
+</body>
+</html>
